@@ -1,0 +1,79 @@
+import React, { useEffect, useState } from 'react';
+import { signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'firebase/auth';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import Header from './components/Header';
+import BottomNav from './components/BottomNav';
+import DailyChallenge from './components/DailyChallenge';
+import UploadFlow from './components/UploadFlow';
+import Journal from './components/Journal';
+import { auth, db, appId } from './services/firebase';
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [view, setView] = useState('daily');
+  const [activeTheme, setActiveTheme] = useState(null);
+
+  useEffect(() => {
+    const initAuth = async () => {
+       if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+         await signInWithCustomToken(auth, __initial_auth_token);
+       } else {
+         await signInAnonymously(auth);
+       }
+    };
+    initAuth();
+    const unsubscribe = onAuthStateChanged(auth, (u) => setUser(u));
+    return () => unsubscribe();
+  }, []);
+
+  const handleSaveEntry = async (image, aiResult) => {
+    if (!user || !activeTheme) return;
+    try {
+      await addDoc(collection(db, 'artifacts', appId, 'users', user.uid, 'posts'), {
+        image,
+        aiScore: aiResult.totalScore,
+        aiComment: aiResult.comment,
+        themeTitle: activeTheme.title,
+        createdAt: serverTimestamp()
+      });
+      setView('journal');
+    } catch (e) {
+      console.error("Save failed", e);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F5F5F7] font-sans text-neutral-900 selection:bg-black/10">
+      <Header />
+      
+      <main className="max-w-md mx-auto min-h-screen relative shadow-[0_0_80px_rgba(0,0,0,0.05)] bg-white">
+        {view === 'daily' && (
+          <DailyChallenge 
+            onUploadStart={() => setView('upload')} 
+            onThemeUpdate={setActiveTheme}
+          />
+        )}
+
+        {view === 'upload' && activeTheme && (
+          <UploadFlow 
+            theme={activeTheme}
+            onComplete={handleSaveEntry} 
+            onCancel={() => setView('daily')} 
+          />
+        )}
+        
+        {view === 'upload' && !activeTheme && (
+           <div className="flex h-screen items-center justify-center">
+             <button onClick={() => setView('daily')} className="text-blue-500">Return to Daily</button>
+           </div>
+        )}
+
+        {view === 'journal' && (
+          <Journal user={user} />
+        )}
+      </main>
+
+      {view !== 'upload' && <BottomNav currentView={view} setView={setView} />}
+    </div>
+  );
+}
