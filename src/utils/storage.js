@@ -1,30 +1,4 @@
-const STORAGE_KEY = 'focus_app_daily_theme';
-const ENTRIES_KEY = 'focus_app_entries';
-
-export const getStoredTheme = () => {
-  const todayStr = new Date().toLocaleDateString();
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      if (parsed.date === todayStr) {
-        return parsed.theme;
-      }
-    }
-  } catch (e) {
-    console.error("Storage error", e);
-  }
-  return null;
-};
-
-export const setStoredTheme = (theme) => {
-  const todayStr = new Date().toLocaleDateString();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: todayStr, theme }));
-};
-
-export const clearStoredTheme = () => {
-  localStorage.removeItem(STORAGE_KEY);
-};
+const ENTRIES_KEY = 'life_record_entries';
 
 export const loadEntries = () => {
   try {
@@ -42,4 +16,15 @@ export const saveEntries = (entries) => {
   } catch (e) {
     console.error("Entries save error", e);
   }
+};
+
+// 获取特定日期的记录
+export const getEntryByDate = (entries, dateStr) => {
+  return entries.find(e => e.date === dateStr);
+};
+
+// 获取特定月份的记录
+export const getEntriesByMonth = (entries, year, month) => {
+  const monthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
+  return entries.filter(e => e.date.startsWith(monthStr));
 };

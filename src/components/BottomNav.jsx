@@ -1,28 +1,31 @@
 import React from 'react';
-import { Zap, BookOpen } from 'lucide-react';
+import { Sun, Calendar } from 'lucide-react';
 
 const BottomNav = ({ currentView, setView }) => {
   return (
-    <div className="fixed bottom-6 left-6 right-6 z-50 max-w-md mx-auto">
-      <nav className="bg-neutral-900/80 backdrop-blur-2xl text-white rounded-full px-6 py-4 flex justify-around items-center shadow-2xl shadow-black/20 border border-white/10">
+    <div className="fixed bottom-6 left-4 right-4 z-50 max-w-md mx-auto">
+      <nav className="bg-white/80 backdrop-blur-xl rounded-2xl px-2 py-2 flex shadow-lg shadow-neutral-900/5 border border-neutral-200/50">
         <button
-          onClick={() => setView('daily')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 ${
-            currentView === 'daily' || currentView === 'upload' ? 'bg-white text-black font-semibold' : 'text-neutral-400 hover:text-white'
+          onClick={() => setView('today')}
+          className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl transition-all duration-300 ${
+            currentView === 'today' 
+              ? 'bg-neutral-900 text-white shadow-md' 
+              : 'text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100'
           }`}
         >
-          <Zap size={20} fill={currentView === 'daily' ? "currentColor" : "none"} />
-          {currentView === 'daily' && <span className="text-sm">Today</span>}
+          <Sun className="w-5 h-5" />
+          <span className="text-sm font-medium">今日</span>
         </button>
-        <div className="w-px h-6 bg-white/10 mx-2"></div>
         <button
-          onClick={() => setView('journal')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 ${
-            currentView === 'journal' ? 'bg-white text-black font-semibold' : 'text-neutral-400 hover:text-white'
+          onClick={() => setView('month')}
+          className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl transition-all duration-300 ${
+            currentView === 'month' 
+              ? 'bg-neutral-900 text-white shadow-md' 
+              : 'text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100'
           }`}
         >
-          <BookOpen size={20} />
-          {currentView === 'journal' && <span className="text-sm">Journal</span>}
+          <Calendar className="w-5 h-5" />
+          <span className="text-sm font-medium">本月</span>
         </button>
       </nav>
     </div>
